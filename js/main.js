@@ -2,7 +2,7 @@ import { getgoldprices, getgodhistory } from './api.js';
 import { displayGold, displaySilver, displaytime, show, displayCatalog } from './ui.js';
 import { calculateSilverPerGram, calculatePercentage, calculatepricepergrame } from './calculator.js';
 import { savetolocal } from './storage.js';
-import { getCatalog } from './catalogapi.js';
+import { getCatalog , createItem} from './catalogapi.js';
 import { setItems, getItems, setMetalPrices } from './store.js';
 
 const btnactualiser = document.getElementById("button-actualiser");
@@ -285,6 +285,11 @@ btnResetFilters.addEventListener("click", function () {
   sortSelect.value = "date-desc";
   displayCatalog(getItems());
 });
+ const btnajoutter=document.getElementById("btn-open-create")
+ btnajoutter.addEventListener("click",function(){
+  const newthing=[];
+
+ });
 
 loadinitialprice();
 loadCatalog();

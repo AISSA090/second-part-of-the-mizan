@@ -23,7 +23,7 @@
                 <option value="EUR">EUR ( Euro )</option>
             </select>   
             <button id="button-actualiser" class="bg-yellow-500 text-black px-5 py-2 rounded-md fonst-bold hover:bg-yellow-400 transition-colors">Actualiser</button>
-            <button id="button-store"class="bg-white text-black px-5 py-2 rounded-md hidden ">Go To Store</button>
+            <button id="button-store" class="bg-white text-black px-5 py-2 rounded-md hidden">Go To Store</button>
             <button id="button-front" class="bg-gray-300 text-black px-5 py-2 rounded-md">Live Prices</button>
         </div>
     </nav>
@@ -140,6 +140,74 @@
             <div id="catalog-list" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
         </section>
     </main>
+
+    <!-- Modal Ajouter un bijou (US-03) -->
+    <div id="create-modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md">
+            <h2 class="text-lg font-bold mb-4">Ajouter un bijou</h2>
+            <p id="create-error" class="text-red-600 text-sm mb-2 hidden"></p>
+
+            <form id="create-form" class="flex flex-col gap-3">
+                <input id="new-title" type="text" placeholder="Titre (3 à 80 caractères)" class="border p-2 rounded">
+                <textarea id="new-description" placeholder="Description (10 caractères min)" class="border p-2 rounded"></textarea>
+
+                <select id="new-metal" class="border p-2 rounded">
+                    <option value="gold">Or</option>
+                    <option value="silver">Argent</option>
+                </select>
+
+                <input id="new-weight" type="text" placeholder="Poids en grammes (ex: 5.5)" class="border p-2 rounded">
+
+                <select id="new-status" class="border p-2 rounded">
+                    <option value="disponible">Disponible</option>
+                    <option value="reserve">Réservé</option>
+                    <option value="vendu">Vendu</option>
+                </select>
+
+                <input id="new-image" type="text" placeholder="Image (ex: ./pictures/godring.jpg)" class="border p-2 rounded">
+
+                <div class="flex justify-end gap-2 mt-2">
+                    <button type="button" id="btn-close-create" class="px-4 py-2 bg-gray-200 rounded">Annuler</button>
+                    <button type="submit" id="btn-submit-create" class="px-4 py-2 bg-yellow-500 text-black font-bold rounded">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Modifier un bijou (US-04 PUT) -->
+    <div id="edit-modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md">
+            <h2 class="text-lg font-bold mb-4">Modifier le bijou</h2>
+            <p id="edit-error" class="text-red-600 text-sm mb-2 hidden"></p>
+
+            <form id="edit-form" class="flex flex-col gap-3">
+                <input id="edit-id" type="hidden">
+                <input id="edit-title" type="text" placeholder="Titre (3 à 80 caractères)" class="border p-2 rounded">
+                <textarea id="edit-description" placeholder="Description (10 caractères min)" class="border p-2 rounded"></textarea>
+
+                <select id="edit-metal" class="border p-2 rounded">
+                    <option value="gold">Or</option>
+                    <option value="silver">Argent</option>
+                </select>
+
+                <input id="edit-weight" type="text" placeholder="Poids en grammes" class="border p-2 rounded">
+
+                <select id="edit-status" class="border p-2 rounded">
+                    <option value="disponible">Disponible</option>
+                    <option value="reserve">Réservé</option>
+                    <option value="vendu">Vendu</option>
+                </select>
+
+                <input id="edit-image" type="text" placeholder="Image" class="border p-2 rounded">
+
+                <div class="flex justify-end gap-2 mt-2">
+                    <button type="button" id="btn-close-edit" class="px-4 py-2 bg-gray-200 rounded">Annuler</button>
+                    <button type="submit" id="btn-submit-edit" class="px-4 py-2 bg-yellow-500 text-black font-bold rounded">Mettre à jour</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
 </body>
 <script type="module" src="./js/main.js"></script>
 </html>
