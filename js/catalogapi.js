@@ -58,3 +58,15 @@ export async function request(path, options = {}) {
 export async function getCatalog() {
   return await request('/items');
 }
+
+export async function createItem(newItem) {
+  return await request('/items', { method: 'POST', body: newItem });
+}
+
+export async function updateItem(id, updatedItem) {
+  return await request('/items/' + id, { method: 'PUT', body: updatedItem });
+}
+
+export async function patchItem(id, partialData) {
+  return await request('/items/' + id, { method: 'PATCH', body: partialData });
+}

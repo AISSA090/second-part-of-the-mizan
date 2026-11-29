@@ -2,8 +2,8 @@ import { getgoldprices, getgodhistory } from './api.js';
 import { displayGold, displaySilver, displaytime, show, displayCatalog } from './ui.js';
 import { calculateSilverPerGram, calculatePercentage, calculatepricepergrame } from './calculator.js';
 import { savetolocal } from './storage.js';
-import { getCatalog } from './catalogapi.js';
-import { setItems, getItems, setMetalPrices } from './store.js';
+import { getCatalog, createItem, updateItem, patchItem } from './catalogapi.js';
+import { setItems, getItems, setMetalPrices, getMetalPrices } from './store.js';
 
 const btnactualiser = document.getElementById("button-actualiser");
 const savedData = localStorage.getItem("priceHistory");
@@ -231,6 +231,7 @@ poids.addEventListener('input', async function () {
     }
   }
 });
+
 const searchInput = document.getElementById("search-input");
 const filterStatus = document.getElementById("filter-status");
 const sortSelect = document.getElementById("sort-select");
@@ -284,6 +285,194 @@ btnResetFilters.addEventListener("click", function () {
   filterStatus.value = "all";
   sortSelect.value = "date-desc";
   displayCatalog(getItems());
+});
+
+// --- US-03 : CRÉER (POST) ---
+const btnAjouter = document.getElementById("btn-open-create");
+const createModal = document.getElementById("create-modal");
+const btnCloseCreate = document.getElementById("btn-close-create");
+const createForm = document.getElementById("create-form");
+const createError = document.getElementById("create-error");
+const btnSubmitCreate = document.getElementById("btn-submit-create");
+
+btnAjouter.addEventListener("click", function () {
+  createError.classList.add("hidden");
+  createModal.classList.remove("hidden");
+});
+
+btnCloseCreate.addEventListener("click", function () {
+  createModal.classList.add("hidden");
+  createError.classList.add("hidden");
+  createForm.reset();
+});
+
+createForm.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  createError.classList.add("hidden");
+
+  const title = document.getElementById("new-title").value.trim();
+  const description = document.getElementById("new-description").value.trim();
+  const metal = document.getElementById("new-metal").value;
+  const weight = parseFloat(document.getElementById("new-weight").value);
+  const status = document.getElementById("new-status").value;
+  const image = document.getElementById("new-image").value.trim() || "./pictures/godring.jpg";
+
+  if (title.length < 3 || title.length > 80) {
+    createError.textContent = "Le titre doit contenir entre 3 et 80 caractères.";
+    createError.classList.remove("hidden");
+    return;
+  }
+  if (description.length < 10) {
+    createError.textContent = "La description doit contenir au moins 10 caractères.";
+    createError.classList.remove("hidden");
+    return;
+  }
+  if (isNaN(weight) || weight <= 0) {
+    createError.textContent = "Le poids doit être un nombre strictement positif.";
+    createError.classList.remove("hidden");
+    return;
+  }
+
+  btnSubmitCreate.disabled = true;
+  btnSubmitCreate.textContent = "Envoi...";
+
+  try {
+    show("loading");
+    const created = await createItem({
+      title: title,
+      description: description,
+      metal: metal,
+      weight: weight,
+      status: status,
+      image: image,
+      favorite: false
+    });
+
+    setItems([created, ...getItems()]);
+    updateCatalogView();
+    createModal.classList.add("hidden");
+    createForm.reset();
+    show("success");
+  } catch (error) {
+    createError.textContent = error.message + " — Vérifiez json-server et réessayez.";
+    createError.classList.remove("hidden");
+    show("error");
+  } finally {
+    btnSubmitCreate.disabled = false;
+    btnSubmitCreate.textContent = "Enregistrer";
+  }
+});
+
+// --- US-04 : MODIFIER COMPLET (PUT) & PARTIEL (PATCH) ---
+const editModal = document.getElementById("edit-modal");
+const btnCloseEdit = document.getElementById("btn-close-edit");
+const editForm = document.getElementById("edit-form");
+const editError = document.getElementById("edit-error");
+const btnSubmitEdit = document.getElementById("btn-submit-edit");
+const catalogList = document.getElementById("catalog-list");
+
+catalogList.addEventListener("click", function (e) {
+  if (!e.target.classList.contains("btn-edit")) return;
+
+  const id = e.target.dataset.id;
+  const item = getItems().find(el => String(el.id) === String(id));
+  if (!item) return;
+
+  document.getElementById("edit-id").value = item.id;
+  document.getElementById("edit-title").value = item.title;
+  document.getElementById("edit-description").value = item.description;
+  document.getElementById("edit-metal").value = item.metal;
+  document.getElementById("edit-weight").value = item.weight;
+  document.getElementById("edit-status").value = item.status;
+  document.getElementById("edit-image").value = item.image;
+
+  editError.classList.add("hidden");
+  editModal.classList.remove("hidden");
+});
+
+btnCloseEdit.addEventListener("click", function () {
+  editModal.classList.add("hidden");
+  editError.classList.add("hidden");
+});
+
+editForm.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  editError.classList.add("hidden");
+
+  const id = document.getElementById("edit-id").value;
+  const title = document.getElementById("edit-title").value.trim();
+  const description = document.getElementById("edit-description").value.trim();
+  const metal = document.getElementById("edit-metal").value;
+  const weight = parseFloat(document.getElementById("edit-weight").value);
+  const status = document.getElementById("edit-status").value;
+  const image = document.getElementById("edit-image").value.trim() || "./pictures/godring.jpg";
+
+  if (title.length < 3 || title.length > 80) {
+    editError.textContent = "Le titre doit contenir entre 3 et 80 caractères.";
+    editError.classList.remove("hidden");
+    return;
+  }
+  if (description.length < 10) {
+    editError.textContent = "La description doit contenir au moins 10 caractères.";
+    editError.classList.remove("hidden");
+    return;
+  }
+  if (isNaN(weight) || weight <= 0) {
+    editError.textContent = "Le poids doit être un nombre strictement positif.";
+    editError.classList.remove("hidden");
+    return;
+  }
+
+  const oldItem = getItems().find(el => String(el.id) === String(id));
+  btnSubmitEdit.disabled = true;
+  btnSubmitEdit.textContent = "Envoi...";
+
+  try {
+    show("loading");
+    const updated = await updateItem(id, {
+      id: oldItem.id,
+      title: title,
+      description: description,
+      metal: metal,
+      weight: weight,
+      status: status,
+      image: image,
+      favorite: oldItem ? oldItem.favorite : false
+    });
+
+    const newList = getItems().map(el => (String(el.id) === String(id) ? updated : el));
+    setItems(newList);
+    updateCatalogView();
+    editModal.classList.add("hidden");
+    show("success");
+  } catch (error) {
+    editError.textContent = error.message;
+    editError.classList.remove("hidden");
+    show("error");
+  } finally {
+    btnSubmitEdit.disabled = false;
+    btnSubmitEdit.textContent = "Mettre à jour";
+  }
+});
+
+catalogList.addEventListener("change", async function (e) {
+  if (!e.target.classList.contains("quick-status")) return;
+
+  const id = e.target.dataset.id;
+  const newStatus = e.target.value;
+
+  try {
+    show("loading");
+    const patched = await patchItem(id, { status: newStatus });
+    const newList = getItems().map(el => (String(el.id) === String(id) ? patched : el));
+    setItems(newList);
+    updateCatalogView();
+    show("success");
+  } catch (error) {
+    document.getElementById("error-text").textContent = error.message;
+    show("error");
+    updateCatalogView();
+  }
 });
 
 loadinitialprice();
