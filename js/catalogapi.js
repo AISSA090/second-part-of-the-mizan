@@ -30,13 +30,15 @@ export async function request(path, options = {}) {
   try {
     const response = await fetch(BASE_URL + path, fetchOptions);
 
-    if (!response.ok) {
-      throw { message: 'Erreur serveur (' + response.status + ')' };
-    }
-
-    if (response.status === 204) {
-      return null;
-    }
+  if (!response.ok) {
+  if (response.status === 404) {
+    throw { message: 'Erreur 404 : Ressource introuvable.' };
+  }
+  if (response.status >= 500) {
+    throw { message: 'Erreur 500 : Problème interne du serveur.' };
+  }
+  throw { message: 'Erreur HTTP (' + response.status + ').' };
+}
 
     const data = await response.json();
     return data;
