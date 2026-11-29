@@ -70,3 +70,6 @@ export async function updateItem(id, updatedItem) {
 export async function patchItem(id, partialData) {
   return await request('/items/' + id, { method: 'PATCH', body: partialData });
 }
+export async function deleteItem(id) {
+  return await request('/items/' + id, { method: 'DELETE' });
+}

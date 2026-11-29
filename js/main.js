@@ -2,7 +2,7 @@ import { getgoldprices, getgodhistory } from './api.js';
 import { displayGold, displaySilver, displaytime, show, displayCatalog } from './ui.js';
 import { calculateSilverPerGram, calculatePercentage, calculatepricepergrame } from './calculator.js';
 import { savetolocal } from './storage.js';
-import { getCatalog, createItem, updateItem, patchItem } from './catalogapi.js';
+import { getCatalog, createItem, updateItem, patchItem, deleteItem } from './catalogapi.js';
 import { setItems, getItems, setMetalPrices, getMetalPrices } from './store.js';
 
 const btnactualiser = document.getElementById("button-actualiser");
@@ -472,6 +472,52 @@ catalogList.addEventListener("change", async function (e) {
     document.getElementById("error-text").textContent = error.message;
     show("error");
     updateCatalogView();
+  }
+});
+const deleteModal = document.getElementById("delete-modal");
+const deleteText = document.getElementById("delete-text");
+const btnCloseDelete = document.getElementById("btn-close-delete");
+const btnConfirmDelete = document.getElementById("btn-confirm-delete");
+let itemIdToDelete = null;
+
+catalogList.addEventListener("click", function (e) {
+  if (!e.target.classList.contains("btn-delete")) return;
+
+  itemIdToDelete = e.target.dataset.id;
+  const item = getItems().find(el => String(el.id) === String(itemIdToDelete));
+  deleteText.textContent = item
+    ? `Voulez-vous vraiment supprimer « ${item.title} » ?`
+    : "Voulez-vous vraiment supprimer cet article ?";
+
+  deleteModal.classList.remove("hidden");
+});
+
+btnCloseDelete.addEventListener("click", function () {
+  itemIdToDelete = null;
+  deleteModal.classList.add("hidden");
+});
+
+btnConfirmDelete.addEventListener("click", async function () {
+  if (!itemIdToDelete) return;
+
+  const id = itemIdToDelete;
+  const backupItems = [...getItems()];
+
+  const updatedList = backupItems.filter(el => String(el.id) !== String(id));
+  setItems(updatedList);
+  updateCatalogView();
+
+  itemIdToDelete = null;
+  deleteModal.classList.add("hidden");
+
+  try {
+    await deleteItem(id);
+    show("success");
+  } catch (error) {
+    setItems(backupItems);
+    updateCatalogView();
+    document.getElementById("error-text").textContent = error.message + " — Suppression annulée.";
+    show("error");
   }
 });
 

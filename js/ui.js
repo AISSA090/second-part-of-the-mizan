@@ -101,6 +101,9 @@ export function displayCatalog(items) {
     img.src = item.image;
     img.alt = item.title;
     img.className = "w-full h-48 object-cover";
+    img.onerror = function () {
+    img.src = "./pictures/godring.jpg";
+   };
 
     const body = document.createElement("div");
     body.className = "p-5 flex flex-col gap-2";
@@ -152,8 +155,12 @@ export function displayCatalog(items) {
       }
       statusQuick.appendChild(opt);
     }
-
+     const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Supprimer";
+    deleteBtn.dataset.id = item.id;
+    deleteBtn.className = "btn-delete px-3 py-1 bg-red-100 text-red-700 rounded text-sm font-semibold hover:bg-red-200";
     actions.appendChild(editBtn);
+    actions.appendChild(deleteBtn);
     actions.appendChild(statusQuick);
 
     body.appendChild(title);
